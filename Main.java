@@ -12,7 +12,21 @@ public class Main {
             }
         }
         
-        // Преобразуем ArrayList в массив
+        return resultList.toArray(new Car[0]);
+    }
+    
+    // Метод для поиска машин по марке и годам эксплуатации
+    public static Car[] getCarByBrendAndYearOperational(Car[] cars, String brend, int years) {
+        ArrayList<Car> resultList = new ArrayList<>();
+        int currentYear = java.time.Year.now().getValue();
+        
+        for (Car car : cars) {
+            int carAge = currentYear - car.getYear();
+            if (car.getBrand().equalsIgnoreCase(brend) && carAge > years) {
+                resultList.add(car);
+            }
+        }
+        
         return resultList.toArray(new Car[0]);
     }
     
@@ -35,5 +49,13 @@ public class Main {
         // Тест с несуществующей маркой
         Car[] audiCars = getCarByBrend(cars, "Audi");
         System.out.println("Машины марки Audi: " + audiCars.length);
+        
+        // Тестируем метод getCarByBrendAndYearOperational
+        System.out.println("\nМашины марки Toyota старше 2 лет:");
+        Car[] oldToyotaCars = getCarByBrendAndYearOperational(cars, "Toyota", 2);
+        for (Car car : oldToyotaCars) {
+            System.out.println(car.getBrand() + " " + car.getModel() + " " + car.getYear() + 
+                              " (возраст: " + (java.time.Year.now().getValue() - car.getYear()) + " лет)");
+        }
     }
 }
