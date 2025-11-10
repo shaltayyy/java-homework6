@@ -1,61 +1,73 @@
-import java.util.ArrayList;
-
 public class Main {
-    
-    // Метод для поиска машин по марке
-    public static Car[] getCarByBrend(Car[] cars, String brend) {
-        ArrayList<Car> resultList = new ArrayList<>();
-        
-        for (Car car : cars) {
-            if (car.getBrand().equalsIgnoreCase(brend)) {
-                resultList.add(car);
-            }
-        }
-        
-        return resultList.toArray(new Car[0]);
-    }
-    
-    // Метод для поиска машин по марке и годам эксплуатации
-    public static Car[] getCarByBrendAndYearOperational(Car[] cars, String brend, int years) {
-        ArrayList<Car> resultList = new ArrayList<>();
-        int currentYear = java.time.Year.now().getValue();
-        
-        for (Car car : cars) {
-            int carAge = currentYear - car.getYear();
-            if (car.getBrand().equalsIgnoreCase(brend) && carAge > years) {
-                resultList.add(car);
-            }
-        }
-        
-        return resultList.toArray(new Car[0]);
-    }
-    
     public static void main(String[] args) {
-        // Создаем массив машин для тестирования
-        Car[] cars = {
-            new Car(1, "Toyota", "Camry", 2020, "Black", 25000.0, "A123BC"),
-            new Car(2, "Honda", "Civic", 2019, "White", 22000.0, "B456DE"),
-            new Car(3, "Toyota", "Corolla", 2021, "Red", 20000.0, "C789FG"),
-            new Car(4, "BMW", "X5", 2018, "Blue", 45000.0, "D012HI")
-        };
+        System.out.println("Test Cache<String>");
+        testStringCache();
         
-        // Тестируем метод getCarByBrend
-        Car[] toyotaCars = getCarByBrend(cars, "Toyota");
-        System.out.println("Машины марки Toyota:");
-        for (Car car : toyotaCars) {
-            System.out.println(car.getBrand() + " " + car.getModel() + " " + car.getYear());
+        System.out.println("Test Cache<Integer>");
+        testIntegerCache();
+        
+        System.out.println("Test edge cases");
+        testEdgeCases();
+    }
+    
+    public static void testStringCache() {
+        Cache<String> cache = new Cache<>(3);
+        
+        cache.add("First");
+        cache.add("Second");
+        cache.add("Third");
+        
+        System.out.println("Cache: " + cache);
+        System.out.println("First: " + cache.getFirst());
+        System.out.println("Last: " + cache.getLast());
+        
+        cache.add("Fourth");
+        System.out.println("After fourth: " + cache);
+        
+        System.out.println("Exists Second: " + cache.exists("Second"));
+        System.out.println("Exists First: " + cache.exists("First"));
+        
+        System.out.println("Remove Second: " + cache.remove("Second"));
+        System.out.println("After remove: " + cache);
+        
+        System.out.println("Index 0: " + cache.getItemByIndex(0));
+        System.out.println("Index 5: " + cache.getItemByIndex(5));
+    }
+    
+    public static void testIntegerCache() {
+        Cache<Integer> cache = new Cache<>(4);
+        
+        cache.add(10);
+        cache.add(20);
+        cache.add(30);
+        cache.add(40);
+        
+        System.out.println("Cache: " + cache);
+        System.out.println("Size: " + cache.size());
+        
+        cache.add(20);
+        System.out.println("After duplicate: " + cache);
+        
+        System.out.println("First: " + cache.getFirst());
+        System.out.println("Last: " + cache.getLast());
+        
+        for (int i = 0; i < cache.size(); i++) {
+            System.out.println("Element " + i + ": " + cache.getItemByIndex(i));
         }
+    }
+    
+    public static void testEdgeCases() {
+        Cache<String> empty = new Cache<>(2);
+        System.out.println("First empty: " + empty.getFirst());
+        System.out.println("Last empty: " + empty.getLast());
+        System.out.println("Index 0 empty: " + empty.getItemByIndex(0));
         
-        // Тест с несуществующей маркой
-        Car[] audiCars = getCarByBrend(cars, "Audi");
-        System.out.println("Машины марки Audi: " + audiCars.length);
+        Cache<Integer> single = new Cache<>(1);
+        single.add(100);
+        System.out.println("Single: " + single);
+        single.add(200);
+        System.out.println("After second: " + single);
         
-        // Тестируем метод getCarByBrendAndYearOperational
-        System.out.println("\nМашины марки Toyota старше 2 лет:");
-        Car[] oldToyotaCars = getCarByBrendAndYearOperational(cars, "Toyota", 2);
-        for (Car car : oldToyotaCars) {
-            System.out.println(car.getBrand() + " " + car.getModel() + " " + car.getYear() + 
-                              " (возраст: " + (java.time.Year.now().getValue() - car.getYear()) + " лет)");
-        }
+        System.out.println("Remove missing: " + single.remove(999));
     }
 }
